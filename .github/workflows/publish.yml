@@ -1,0 +1,40 @@
+name: Publish to PyPI
+
+# Started by hand, with the release to publish. It takes the wheel from that release, checks it against the release's
+# SHA256SUMS and sends that same file to PyPI. No password is stored: PyPI checks this workflow's identity.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release to publish, for example v0.6.3
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read  # read the release
+      id-token: write # prove to PyPI which workflow this is
+    steps:
+      - name: Get the package from the release and check it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::The tag must look like v1.2.3."; exit 1; }
+          wheel="korelex_aibom-${TAG#v}-py3-none-any.whl"
+          mkdir dist release
+          gh release download "$TAG" --dir release --pattern "$wheel" --pattern SHA256SUMS
+          cd release
+          grep -F "  $wheel" SHA256SUMS | sha256sum --check --strict
+          mv "$wheel" ../dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

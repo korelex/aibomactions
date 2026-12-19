@@ -51,7 +51,7 @@ jobs:
           test "$CODE" = 3
           test -f out-risky/aibom.cdx.json
           grep -q '"risky/app.py"' out-risky/aibom.sarif
-          aibom --version | grep -F 0.6.2
+          aibom --version | grep -F 0.6.3
 
       - id: clean
         uses: ./

@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: korelex/aibomactions@v0.6.2
+      - uses: korelex/aibomactions@v0.6.3
         with:
           fail-on: ""  # only report. Use "high" to fail the check on a high risk
 ```
@@ -52,9 +52,11 @@ the results are still in the run's summary.
 ## Install on a computer
 
 You need Python 3.9 or newer.
+If you installed an older version under the name `aibom`, remove it first with
+`python -m pip uninstall aibom`.
 
 ```
-python -m pip install "aibom @ https://github.com/korelex/aibomactions/releases/download/v0.6.2/aibom-0.6.2-py3-none-any.whl#sha256=eff7a944e610b33b84fddd57f3811a5b66e6e05512db97b70859d69141301344"
+python -m pip install --upgrade korelex-aibom
 python -m aibom_engine scan .
 ```
 
