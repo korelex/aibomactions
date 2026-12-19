@@ -1,0 +1,82 @@
+name: Test
+
+# Runs the action the way a user's workflow would: a folder with a retired model fails with exit code 3 and still writes
+# its results, and a clean folder passes. Then it installs what the report step installs.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Scan (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Make a folder with a retired model, and a clean one
+        shell: bash
+        run: |
+          mkdir -p risky clean
+          printf 'from openai import OpenAI\nOpenAI().chat.completions.create(model="gpt-4-32k", messages=[])\n' > risky/app.py
+          printf 'x = 1\n' > clean/app.py
+
+      - id: risky
+        continue-on-error: true
+        uses: ./
+        with:
+          path: risky
+          output: out-risky
+          upload-sarif: "false"
+          artifact-name: risky-${{ matrix.os }}
+
+      - name: It failed on the risk and wrote its results
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.risky.outcome }}
+          CODE: ${{ steps.risky.outputs.exit-code }}
+        run: |
+          test "$OUTCOME" = failure
+          test "$CODE" = 3
+          test -f out-risky/aibom.cdx.json
+          grep -q '"risky/app.py"' out-risky/aibom.sarif
+          aibom --version | grep -F 0.6.2
+
+      - id: clean
+        uses: ./
+        with:
+          path: clean
+          fail-on: low
+          output: out-clean
+          upload-sarif: "false"
+          artifact-name: clean-${{ matrix.os }}
+
+      - name: It passed
+        shell: bash
+        env:
+          CODE: ${{ steps.clean.outputs.exit-code }}
+        run: test "$CODE" = 0
+
+  report:
+    name: Report step installs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -I -m venv "$RUNNER_TEMP/v"
+          "$RUNNER_TEMP/v/bin/python" -I -m pip install --quiet --require-hashes --no-deps --only-binary=:all: -r report/requirements.txt
+          "$RUNNER_TEMP/v/bin/python" -I -c 'from aibom_engine.korelex.result import adapt'
