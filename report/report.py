@@ -17,8 +17,8 @@ import urllib.request
 
 SERVER = "https://one.korelex.ai"
 AUDIENCE_PREFIX = "https://one.korelex.ai/ci/"
-# The commit of this repository that the check file's scan job uses (aibom 0.6.2). Change it with requirements.txt.
-ENGINE_COMMIT = "577d2ee32687b963842da550126155a31a274aef"
+# The commit of this repository that the check file's scan job uses (aibom 0.6.3). Change it with requirements.txt.
+ENGINE_COMMIT = "6e8c59c0fdd9dfb83dcf60ddc25b89f9d5c300c8"
 MAX_BYTES = 8 * 1024 * 1024  # the most KorelexOne accepts
 TIMEOUT = 60
 ATTEMPTS = 2

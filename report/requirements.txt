@@ -1,7 +1,7 @@
 # What the report step installs, and nothing else (--no-deps). Every file is pinned by its SHA-256, because the
 # job that installs them can ask GitHub for an identity token.
-aibom @ https://github.com/korelex/aibomactions/releases/download/v0.6.2/aibom-0.6.2-py3-none-any.whl \
-    --hash=sha256:eff7a944e610b33b84fddd57f3811a5b66e6e05512db97b70859d69141301344
+korelex-aibom @ https://github.com/korelex/aibomactions/releases/download/v0.6.3/korelex_aibom-0.6.3-py3-none-any.whl \
+    --hash=sha256:5bf97dc8b62f05a0e8f603677f3f0e5723d7dddbc03a81ef821ac42788316a7d
 PyYAML==6.0.3 \
     --hash=sha256:0f29edc409a6392443abf94b9cf89ce99889a1dd5376d94316ae5145dfedd5d6 \
     --hash=sha256:10892704fc220243f5305762e276552a0395f7beb4dbf9b14ec8fd43b57f126c \
